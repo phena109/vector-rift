@@ -163,6 +163,7 @@ export function playChrome(frame) {
     y: progress.y - hud - 4,
     size: hud,
     align: "left",
+    maxWidth: Math.max(0, dash.x - left - 8),
   };
   const banner = {
     x: viewW / 2,
@@ -170,6 +171,19 @@ export function playChrome(frame) {
     size: Math.max(32, hud + 16),
   };
   return { menu, restart, dash, score, meta, progress, bar, banner, hud };
+}
+
+export function fitLabel(full, short, maxWidth, size, measure, minSize = 12) {
+  let px = size;
+  if (!(measure(full, px) > maxWidth)) return { text: full, size: px };
+  if (!(measure(short, px) > maxWidth)) return { text: short, size: px };
+  while (px > minSize && measure(short, px) > maxWidth) px -= 1;
+  return { text: short, size: px };
+}
+
+function linesFor(text, size, width) {
+  const per = Math.max(1, Math.floor(width / (size * 0.6)));
+  return Math.max(1, Math.ceil(String(text).length / per));
 }
 
 function menuPortrait(left, top, right, bottom, innerW, innerH) {
@@ -213,7 +227,13 @@ function menuPortrait(left, top, right, bottom, innerW, innerH) {
   const hintA = { x: cx, y, size: hintSize, text: "Drag to steer. Tap DASH to burst." };
   y += hintSize * 2 + 8;
   const hintB = { x: cx, y, size: hintSize, text: "Set the seed and the level here." };
-  const high = { x: cx, y: Math.min(bottom - bodySize, y + hintSize + 16), size: bodySize };
+  const hintWrap = Math.max(120, innerW - 28);
+  const hintBLines = linesFor(hintB.text, hintSize, hintWrap);
+  const high = {
+    x: cx,
+    y: Math.min(bottom - bodySize, y + hintSize * hintBLines + bodySize),
+    size: bodySize,
+  };
   return {
     orientation: "portrait",
     cx,

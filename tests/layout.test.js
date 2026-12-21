@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   crossDelta,
+  fitLabel,
   hit,
   layoutFrame,
   menuChrome,
@@ -131,6 +132,8 @@ test("play buttons are large, separated, and the HUD type is at least 18px on a 
     assert.ok(chrome.meta.size >= 18);
     assert.ok(chrome.progress.size >= 18);
     assert.ok(chrome.score.maxWidth >= 120);
+    assert.ok(chrome.meta.maxWidth >= 40);
+    assert.ok(chrome.meta.x + chrome.meta.maxWidth <= chrome.dash.x);
     inside(chrome.bar, size[0], size[1]);
     assert.ok(chrome.bar.x + chrome.bar.w <= chrome.dash.x + 0.5);
   }
@@ -160,6 +163,43 @@ test("menu targets are at least 44px and stay on screen in both orientations", (
     assert.equal(hit(chrome.start, chrome.start.x + 4, chrome.start.y + 4), true);
     assert.equal(hit(chrome.start, chrome.start.x - 2, chrome.start.y), false);
   }
+});
+
+test("the high score clears the hint block on a phone", () => {
+  const cases = [
+    { size: [320, 568], lines: 2 },
+    { size: [390, 844], lines: 1 },
+  ];
+  for (const item of cases) {
+    const chrome = menuChrome(item.size[0], item.size[1]);
+    const highTop = chrome.high.y - chrome.high.size / 2;
+    const hintBottom = chrome.hintB.y + chrome.hintSize * item.lines;
+    assert.ok(highTop >= hintBottom, item.size.join("x") + " high top " + highTop);
+    assert.ok(chrome.high.y + chrome.high.size / 2 <= item.size[1]);
+  }
+});
+
+test("a fitted label stays inside its slot and keeps the long form when it fits", () => {
+  const measure = (text, px) => text.length * px * 0.6;
+  const wide = fitLabel("SCORE 1234567", "1234567", 170, 20, measure);
+  assert.equal(wide.text, "SCORE 1234567");
+  assert.equal(wide.size, 20);
+  assert.ok(measure(wide.text, wide.size) <= 170);
+
+  const phone = fitLabel("SCORE 1234567", "1234567", 120, 18, measure);
+  assert.equal(phone.text, "1234567");
+  assert.equal(phone.size, 18);
+  assert.ok(measure(phone.text, phone.size) <= 120);
+
+  const tight = fitLabel("SCORE " + "8".repeat(15), "8".repeat(15), 108, 18, measure);
+  assert.equal(tight.text, "8".repeat(15));
+  assert.equal(tight.size, 12);
+  assert.ok(measure(tight.text, tight.size) <= 108);
+
+  const level = fitLabel("LEVEL 9999  ABCDEFGHIJKL", "LEVEL 9999", 200, 18, measure);
+  assert.equal(level.text, "LEVEL 9999");
+  assert.equal(level.size, 18);
+  assert.ok(measure(level.text, level.size) <= 200);
 });
 
 test("seed words cycle in order and a random pick stays on the list", () => {

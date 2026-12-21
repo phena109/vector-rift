@@ -1,6 +1,6 @@
 import { normalizeLevel } from "../difficulty.js";
 import { readSafeInsets } from "../insets.js";
-import { crossDelta, hit, layoutFrame, playChrome, worldRectToScreen, worldToScreen } from "../layout.js";
+import { crossDelta, fitLabel, hit, layoutFrame, playChrome, worldRectToScreen, worldToScreen } from "../layout.js";
 import { ORB_R, PLAYER, VIEW_W, normalizeSeed } from "../levels.js";
 import { colors, css, rgb } from "../palette.js";
 import { createRun, progressOf, step } from "../sim.js";
@@ -14,6 +14,17 @@ function hudText(scene, originX, originY) {
     fontSize: "18px",
     color: css.bone,
   }).setOrigin(originX, originY).setDepth(10);
+}
+
+function placeFitted(obj, full, short, limit, size, x, y) {
+  const fitted = fitLabel(full, short, limit, size, (text, px) => {
+    obj.setFontSize(px);
+    obj.setText(text);
+    return obj.width;
+  });
+  obj.setFontSize(fitted.size);
+  obj.setText(fitted.text);
+  obj.setPosition(x, y);
 }
 
 export class PlayScene extends Phaser.Scene {
@@ -60,6 +71,8 @@ export class PlayScene extends Phaser.Scene {
     this.gfx = this.add.graphics().setDepth(0);
     this.ui = this.add.graphics().setDepth(8);
     this.scoreText = hudText(this, 0.5, 0.5);
+    this.scoreText.setBackgroundColor(css.haze);
+    this.scoreText.setPadding(4, 3, 4, 3);
     this.metaText = hudText(this, 0, 1);
     this.progressText = hudText(this, 0, 1);
     this.menuText = hudText(this, 0.5, 0.5);
@@ -457,16 +470,25 @@ export class PlayScene extends Phaser.Scene {
     const run = this.run;
     const chrome = this.chrome;
     const digits = String(Math.floor(run.score)).padStart(6, "0");
-    this.scoreText.setFontSize(chrome.score.size);
-    this.scoreText.setText("SCORE " + digits);
-    if (this.scoreText.width > chrome.score.maxWidth && this.scoreText.width > 0) {
-      this.scoreText.setText(digits);
-    }
-    this.scoreText.setPosition(chrome.score.x, chrome.score.y);
+    placeFitted(
+      this.scoreText,
+      "SCORE " + digits,
+      digits,
+      chrome.score.maxWidth,
+      chrome.score.size,
+      chrome.score.x,
+      chrome.score.y,
+    );
     const shownSeed = run.seed.length > 12 ? run.seed.slice(0, 12) : run.seed;
-    this.metaText.setFontSize(chrome.meta.size);
-    this.metaText.setText("LEVEL " + run.level + "  " + shownSeed);
-    this.metaText.setPosition(chrome.meta.x, chrome.meta.y);
+    placeFitted(
+      this.metaText,
+      "LEVEL " + run.level + "  " + shownSeed,
+      "LEVEL " + run.level,
+      chrome.meta.maxWidth,
+      chrome.meta.size,
+      chrome.meta.x,
+      chrome.meta.y,
+    );
     this.progressText.setFontSize(chrome.progress.size);
     this.progressText.setText("SECTOR " + Math.round(progressOf(run) * 100) + "%");
     this.progressText.setPosition(chrome.progress.x, chrome.progress.y);
