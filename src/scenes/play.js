@@ -16,6 +16,10 @@ function hudText(scene, originX, originY) {
   }).setOrigin(originX, originY).setDepth(10);
 }
 
+function plate(text) {
+  return text.setBackgroundColor(css.haze).setPadding(4, 3, 4, 3);
+}
+
 function placeFitted(obj, full, short, limit, size, x, y) {
   const fitted = fitLabel(full, short, limit, size, (text, px) => {
     obj.setFontSize(px);
@@ -70,20 +74,18 @@ export class PlayScene extends Phaser.Scene {
     this.popups = [];
     this.gfx = this.add.graphics().setDepth(0);
     this.ui = this.add.graphics().setDepth(8);
-    this.scoreText = hudText(this, 0.5, 0.5);
-    this.scoreText.setBackgroundColor(css.haze);
-    this.scoreText.setPadding(4, 3, 4, 3);
-    this.metaText = hudText(this, 0, 1);
-    this.progressText = hudText(this, 0, 1);
+    this.scoreText = plate(hudText(this, 0.5, 0.5));
+    this.metaText = plate(hudText(this, 0, 1));
+    this.progressText = plate(hudText(this, 0, 1));
     this.menuText = hudText(this, 0.5, 0.5);
     this.restartText = hudText(this, 0.5, 0.5);
     this.dashText = hudText(this, 0.5, 0.5);
     this.dashText.setColor(css.ship);
-    this.banner = this.add.text(0, 0, "", {
+    this.banner = plate(this.add.text(0, 0, "", {
       fontFamily: FONT,
       fontSize: "42px",
       color: css.bone,
-    }).setOrigin(0.5).setDepth(12).setVisible(false);
+    }).setOrigin(0.5).setDepth(12).setVisible(false));
     this.onKeyDown = (event) => {
       if (event.repeat) return;
       if (this.run && this.run.phase !== "play") this.tap = true;
@@ -303,11 +305,11 @@ export class PlayScene extends Phaser.Scene {
   }
 
   popup(x, y, labelText, color) {
-    const text = this.add.text(0, 0, labelText, {
+    const text = plate(this.add.text(0, 0, labelText, {
       fontFamily: FONT,
       fontSize: "18px",
       color,
-    }).setOrigin(0.5).setDepth(6);
+    }).setOrigin(0.5).setDepth(6));
     this.popups.push({ text, life: 0.55, x, y, lift: 0 });
   }
 
