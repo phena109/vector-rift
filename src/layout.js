@@ -1,7 +1,7 @@
 // World view stays 960 by 540. Portrait rotates that view 90° clockwise
 // so travel runs up the screen and the cross axis runs left to right.
 
-import { VIEW_H, VIEW_W } from "./levels.js";
+import { PLAY_BOTTOM, PLAY_TOP, VIEW_H, VIEW_W } from "./levels.js";
 
 export const WORLD_W = VIEW_W;
 export const WORLD_H = VIEW_H;
@@ -35,8 +35,9 @@ export function layoutFrame(viewW, viewH, safe) {
   const orientation = orientationOf(width, height);
   const availW = Math.max(1, width - insets.left - insets.right);
   const availH = Math.max(1, height - insets.top - insets.bottom);
-  const boxW = orientation === "portrait" ? WORLD_H : WORLD_W;
-  const boxH = orientation === "portrait" ? WORLD_W : WORLD_H;
+  const portrait = orientation === "portrait";
+  const boxW = portrait ? PLAY_BOTTOM - PLAY_TOP : WORLD_W;
+  const boxH = portrait ? WORLD_W : WORLD_H;
   const scale = Math.min(availW / boxW, availH / boxH);
   const usedW = boxW * scale;
   const usedH = boxH * scale;
@@ -49,6 +50,7 @@ export function layoutFrame(viewW, viewH, safe) {
     originY: insets.top + (availH - usedH) / 2,
     boxW: usedW,
     boxH: usedH,
+    cross0: portrait ? PLAY_TOP : 0,
     safe: insets,
   };
 }
@@ -57,7 +59,7 @@ export function worldToScreen(frame, worldX, worldY) {
   const scale = frame.scale;
   if (frame.orientation === "portrait") {
     return {
-      x: frame.originX + worldY * scale,
+      x: frame.originX + (worldY - frame.cross0) * scale,
       y: frame.originY + (WORLD_W - worldX) * scale,
     };
   }
@@ -72,7 +74,7 @@ export function screenToWorld(frame, screenX, screenY) {
   if (frame.orientation === "portrait") {
     return {
       x: WORLD_W - (screenY - frame.originY) / scale,
-      y: (screenX - frame.originX) / scale,
+      y: frame.cross0 + (screenX - frame.originX) / scale,
     };
   }
   return {
@@ -85,7 +87,7 @@ export function worldRectToScreen(frame, x, y, w, h) {
   const scale = frame.scale;
   if (frame.orientation === "portrait") {
     return {
-      x: frame.originX + y * scale,
+      x: frame.originX + (y - frame.cross0) * scale,
       y: frame.originY + (WORLD_W - (x + w)) * scale,
       w: h * scale,
       h: w * scale,
@@ -177,7 +179,7 @@ function menuPortrait(left, top, right, bottom, innerW, innerH) {
   const side = Math.max(56, btnH);
   const titleSize = Math.max(32, Math.min(48, Math.round(innerW * 0.112)));
   const bodySize = Math.max(18, Math.min(24, Math.round(innerW * 0.055)));
-  const hintSize = Math.max(18, Math.min(20, bodySize));
+  const hintSize = 18;
   const emblem = { x: cx, y: top + Math.max(36, Math.round(innerH * 0.07)), s: Math.min(1.05, innerW / 400) };
   const titleY = emblem.y + Math.round(54 * emblem.s) + 8;
   const titleZone = {
@@ -209,7 +211,7 @@ function menuPortrait(left, top, right, bottom, innerW, innerH) {
   const levelLabel = { x: cx, y: y + btnH / 2, size: bodySize };
   y += btnH + Math.max(18, Math.round(innerH * 0.03));
   const hintA = { x: cx, y, size: hintSize, text: "Drag to steer. Tap DASH to burst." };
-  y += hintSize + 8;
+  y += hintSize * 2 + 8;
   const hintB = { x: cx, y, size: hintSize, text: "Set the seed and the level here." };
   const high = { x: cx, y: Math.min(bottom - bodySize, y + hintSize + 16), size: bodySize };
   return {
@@ -248,16 +250,16 @@ function menuLandscape(left, top, right, bottom, innerW, innerH) {
   const rightEdge = right - pad;
   const cxR = (colR + rightEdge) / 2;
   const side = Math.max(52, btnH);
-  const emblem = { x: cxL - 70, y: top + 36, s: 0.5 };
-  const titleY = top + 36;
+  const emblem = { x: cxL, y: top + 30, s: 0.46 };
+  const titleY = top + 68;
   const titleZone = {
     x: left + 4,
     y: top + 4,
     w: mid - left - 16,
-    h: 72,
+    h: titleY - (top + 4) + titleSize * 0.55,
   };
   const startW = Math.min(260, mid - left - pad * 2);
-  const start = button(cxL - startW / 2, top + 96, startW, btnH, "TAP START");
+  const start = button(cxL - startW / 2, titleZone.y + titleZone.h + 8, startW, btnH, "TAP START");
   const hintA = {
     x: (left + right) / 2,
     y: bottom - hintSize * 2 - 16,

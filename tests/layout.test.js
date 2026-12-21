@@ -38,15 +38,20 @@ test("orientation follows the taller side and a square stays landscape", () => {
 test("portrait puts the ship below hazards that are ahead in the corridor", () => {
   const frame = layoutFrame(390, 844);
   assert.equal(frame.orientation, "portrait");
-  assert.ok(Math.abs(frame.originX) < 0.6);
-  assert.ok(Math.abs(frame.originX + frame.boxW - 390) < 0.6);
-  assert.ok(frame.boxH > 640 && frame.boxH < 844);
+  assert.ok(frame.boxH > 830);
+  assert.ok(frame.boxW > 350);
+  assert.ok(frame.originX > 0 && frame.originX < 24);
+  assert.ok(Math.abs(frame.originY) < 1);
   const ship = worldToScreen(frame, 176, 280);
   const ahead = worldToScreen(frame, 700, 280);
   assert.ok(ahead.y < ship.y - 100);
-  assert.ok(ship.y > 390);
+  assert.ok(ship.y > 500);
   const right = worldToScreen(frame, 176, 400);
   assert.ok(right.x > ship.x);
+  const leftWall = worldToScreen(frame, 176, frame.cross0);
+  const rightWall = worldToScreen(frame, 176, frame.cross0 + frame.boxW / frame.scale);
+  assert.ok(Math.abs(leftWall.x - frame.originX) < 1e-6);
+  assert.ok(Math.abs(rightWall.x - (frame.originX + frame.boxW)) < 1e-6);
 });
 
 test("landscape keeps travel running to the right", () => {
@@ -72,9 +77,10 @@ test("screen and world coordinates round-trip and a slab swaps axes in portrait"
   }
   const frame = layoutFrame(540, 960);
   const slab = worldRectToScreen(frame, 100, 72, 44, 120);
+  assert.equal(frame.scale, 1);
   assert.ok(Math.abs(slab.w - 120) < 1e-6);
   assert.ok(Math.abs(slab.h - 44) < 1e-6);
-  assert.ok(Math.abs(slab.x - 72) < 1e-6);
+  assert.ok(Math.abs(slab.x - frame.originX) < 1e-6);
   assert.ok(Math.abs(slab.y - (960 - 144)) < 1e-6);
   const flat = worldRectToScreen(layoutFrame(960, 540), 10, 20, 30, 40);
   assert.deepEqual(flat, { x: 10, y: 20, w: 30, h: 40 });
