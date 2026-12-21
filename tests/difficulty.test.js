@@ -56,5 +56,7 @@ test("levels 1 through 500 grow by a constant compound ratio", () => {
   for (const key of KEYS) {
     assert.ok(at500[key] < 20 * difficultyForLevel(1)[key]);
     assert.ok(at500[key] > 5 * (key === "obstacleDensity" ? 0.55 : 1));
+    assert.ok(Number.isFinite(difficultyForLevel(9999)[key]));
   }
+  assert.deepEqual(difficultyForLevel(1000000), difficultyForLevel(9999));
 });

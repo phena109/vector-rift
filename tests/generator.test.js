@@ -141,6 +141,8 @@ test("layouts stay inside the corridor and keep a reachable gap", () => {
   }
   assert.equal(PLAY_TOP < PLAY_BOTTOM, true);
   assert.ok(COL_W > 0);
+  for (const seed of SEEDS) assertLayout(generateLevel(seed, 9999));
+  assert.deepEqual(generateLevel("RIFT", 100000), generateLevel("RIFT", 9999));
 });
 
 test("generation modules do not call Math.random or import Phaser", () => {
@@ -148,7 +150,7 @@ test("generation modules do not call Math.random or import Phaser", () => {
   for (const path of files) {
     const text = readFileSync(path, "utf8");
     assert.equal(text.includes("Math.random"), false, path);
-    if (/\/(rng|difficulty|levels|storage|palette)\.js$/.test(path)) {
+    if (/\/(rng|difficulty|levels|storage|palette|sim)\.js$/.test(path)) {
       assert.equal(/phaser/i.test(text), false, path);
     }
   }

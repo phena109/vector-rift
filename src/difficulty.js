@@ -10,9 +10,13 @@ export const SPAWN_GROWTH = 0.0045;
 export const DENSITY_GROWTH = 0.005;
 export const SPEED_GROWTH = 0.004;
 
+// Above this, (1 + growth) ^ (level - 1) leaves the finite float range.
+export const MAX_LEVEL = 9999;
+
 export function normalizeLevel(level) {
   const value = Math.floor(Number(level));
   if (!Number.isFinite(value) || value < 1) return 1;
+  if (value > MAX_LEVEL) return MAX_LEVEL;
   return value;
 }
 

@@ -56,6 +56,7 @@ export function generateLevel(seed, level) {
   const gateX = SECTOR_LENGTH - 100;
   const lastX = gateX - 200;
   let center = mid;
+  let openingIndex = 0;
   const obstacles = [];
   const path = [];
   const orbs = [
@@ -68,7 +69,13 @@ export function generateLevel(seed, level) {
   for (let x = WARMUP; x <= lastX; x += spacing) {
     const free = spacing - COL_W - PLAYER.w;
     const gapTime = Math.max(0.001, free / speed);
-    const reachable = PLAYER.vy * gapTime * 0.8;
+    // Half the free-gap time, so one slow frame still reaches the next opening.
+    let reachable = PLAYER.vy * gapTime * 0.5;
+    if (openingIndex === 0) {
+      const warmupTime = Math.max(0, (x - PLAYER.w / 2 - PLAYER.screenX) / speed);
+      reachable = Math.min(reachable, PLAYER.vy * warmupTime * 0.5);
+    }
+    openingIndex += 1;
     const maxShift = Math.max(0, Math.min(gap * 0.45, reachable));
     center += rng.range(-maxShift, maxShift);
     center = clamp(center, PLAY_TOP + gap / 2, PLAY_BOTTOM - gap / 2);
